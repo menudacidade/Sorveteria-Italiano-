@@ -561,3 +561,8 @@ body {
     display: block;
     object-fit: cover;
 }
+/* Produtos com preço a consultar */
+.price.price-consultar {
+    font-size: 9px;
+    white-space: nowrap;
+}

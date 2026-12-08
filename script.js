@@ -85,6 +85,14 @@ const produtos = [
     { nome: "Gkone ed Limitada Morango ", preco: 11.90, categoria: "sorvete", tipoAddon: "sorvete", desc: "Descrição a definir", img: "indefinido/gkone morango.jpeg" },
     { nome: "Gebom Buu Açaí 200g", preco: 13.50, categoria: "acai", tipoAddon: "acai", desc: "Descrição a definir", img: "AÇAÍS/gebom buu açaí.jpeg" },
     { nome: "Gebom Açaí Classico 200g + 15g de leite em pó", preco: 13.50, categoria: "acai", tipoAddon: "acai", desc: "Descrição a definir", img: "AÇAÍS/Gebom cai classico.jpeg" },
+    // ===== AÇAÍ VAREJO E ATACADO (PREÇO A CONSULTAR) =====
+    { nome: "Açaí Origem Pote 1Kg", preco: 0, consultar: true, categoria: "acai", tipoAddon: "atacado", desc: "Tradicional com Guaraná • Caixa c/ 12 un.", img: "AÇAÍS/pote-1kg-origem.jpg", tag: "ATACADO" },
+    { nome: "Açaí Pólpanorte Pote 1,5Kg", preco: 0, consultar: true, categoria: "acai", tipoAddon: "atacado", desc: "Ainda mais cremoso • Fardo c/ 6 un.", img: "AÇAÍS/pote-1-5kg-polpanorte.jpg", tag: "ATACADO" },
+    { nome: "Açaí Pólpanorte Balde 3,6Kg", preco: 0, consultar: true, categoria: "acai", tipoAddon: "atacado", desc: "Ideal para famílias e festas • Fardo c/ 4 un.", img: "AÇAÍS/balde-3-6kg-polpanorte.jpg", tag: "ATACADO" },
+    { nome: "Açaí Pólpanorte Caixa 5Kg", preco: 0, consultar: true, categoria: "acai", tipoAddon: "atacado", desc: "Embalagem prática • Ideal para comércios médios", img: "AÇAÍS/caixa-5kg-polpanorte.jpg", tag: "ATACADO" },
+    { nome: "Açaí Pólpanorte Caixa 10Kg", preco: 0, consultar: true, categoria: "acai", tipoAddon: "atacado", desc: "Uso profissional • Excelente custo-benefício", img: "AÇAÍS/caixa-10kg-polpanorte.jpg", tag: "ATACADO" },
+    { nome: "Açaí Pólpanorte Caixa 12Kg", preco: 0, consultar: true, categoria: "acai", tipoAddon: "atacado", desc: "Tamanho gigante • O melhor preço por quilo", img: "AÇAÍS/caixa-12kg-polpanorte.jpg", tag: "ATACADO" },
+
     { nome: "Gebom Hit Doce de Leite Argentino", preco: 14.90, categoria: "sorvete", tipoAddon: "sorvete", desc: "Descrição a definir", img: "indefinido/hit doce de leite argentino.jpeg" },
     { nome: "Gebom Hit Romance", preco: 14.90, categoria: "sorvete", tipoAddon: "sorvete", desc: "Descrição a definir", img: "indefinido/hit romançe.jpeg" },
     
@@ -130,13 +138,22 @@ const addonsData = {
         { name: "Calda de Caramelo", price: 3.00 }
     ],
     "sorvete": [],
-    "bebida": []
+    "bebida": [],
+    "atacado": []
 };
 
 // ============================================================
 // ESTADO
 // ============================================================
-let currentProduct = { name: "", basePrice: 0, type: "", selectedAddons: [], img: "", qty: 1 };
+let currentProduct = { name: "", basePrice: 0, type: "", selectedAddons: [], img: "", qty: 1, consultar: false };
+const TEXTO_CONSULTAR = "Consultar preço";
+const formatarPreco = (v) => `R$ ${v.toFixed(2).replace('.', ',')}`;
+function formatarTotalCarrinho(itens) {
+    const total = itens.filter(i => !i.consultar).reduce((sum, i) => sum + i.total, 0);
+    const temConsultar = itens.some(i => i.consultar);
+    if (!temConsultar) return formatarPreco(total);
+    return total > 0 ? `${formatarPreco(total)} + a consultar` : TEXTO_CONSULTAR;
+}
 let cart = JSON.parse(localStorage.getItem('cart')) || [];
 
 // Elementos
@@ -171,7 +188,7 @@ function renderProducts(filter = "todos") {
     filtered.forEach(prod => {
         const card = document.createElement('div');
         card.className = 'product-card';
-        card.onclick = () => openModal(prod.nome, prod.preco, prod.tipoAddon, prod.img);
+        card.onclick = () => openModal(prod.nome, prod.preco, prod.tipoAddon, prod.img, prod.consultar);
         
         card.innerHTML = `
             <div class="card-img">
@@ -190,7 +207,7 @@ function renderProducts(filter = "todos") {
                     <span>(4.8)</span>
                 </div>
                 <div class="card-bottom">
-                    <span class="price">R$ ${prod.preco.toFixed(2).replace('.', ',')}</span>
+                    <span class="price${prod.consultar ? ' price-consultar' : ''}">${prod.consultar ? TEXTO_CONSULTAR : formatarPreco(prod.preco)}</span>
                     <button class="add-btn" title="Adicionar ao carrinho"><i class="fas fa-plus"></i></button>
                 </div>
             </div>
@@ -217,7 +234,8 @@ function addDirectToCart(prod) {
         qty: 1,
         totalUnit: prod.preco,
         total: prod.preco,
-        img: prod.img
+        img: prod.img,
+        consultar: !!prod.consultar
     });
 
     saveCart();
@@ -250,8 +268,8 @@ catItems.forEach(item => {
 // ============================================================
 // MODAL DE PRODUTO
 // ============================================================
-function openModal(name, price, type, img) {
-    currentProduct = { name, basePrice: price, type, selectedAddons: [], img, qty: 1 };
+function openModal(name, price, type, img, consultar = false) {
+    currentProduct = { name, basePrice: price, type, selectedAddons: [], img, qty: 1, consultar: !!consultar };
     modalTitle.innerText = name;
     modalImage.src = img;
     modalImage.alt = name;
@@ -267,7 +285,7 @@ function closeModal(event) {
     } else {
         modalOverlay.classList.remove('active');
     }
-    currentProduct = { name: "", basePrice: 0, type: "", selectedAddons: [], img: "", qty: 1 };
+    currentProduct = { name: "", basePrice: 0, type: "", selectedAddons: [], img: "", qty: 1, consultar: false };
 }
 
 function changeQty(delta) {
@@ -319,6 +337,10 @@ function toggleAddon(index, element) {
 }
 
 function updateTotal() {
+    if (currentProduct.consultar) {
+        modalTotal.innerText = TEXTO_CONSULTAR;
+        return;
+    }
     let base = currentProduct.basePrice;
     let addonsTotal = currentProduct.selectedAddons.reduce((sum, a) => sum + a.price, 0);
     let total = (base + addonsTotal) * currentProduct.qty;
@@ -341,7 +363,8 @@ function addToCart() {
         qty: currentProduct.qty,
         totalUnit: totalUnit,
         total: total,
-        img: currentProduct.img
+        img: currentProduct.img,
+        consultar: currentProduct.consultar
     });
 
     saveCart();
@@ -381,11 +404,7 @@ function renderCart() {
         return;
     }
 
-    let totalGeral = 0;
-
     cart.forEach((item, index) => {
-        totalGeral += item.total;
-
         const div = document.createElement('div');
         div.className = 'cart-item';
         
@@ -400,7 +419,7 @@ function renderCart() {
             <div class="cart-item-info">
                 <h4>${item.qty}x ${item.nome}</h4>
                 <p class="item-addons">${addonsText}</p>
-                <p class="item-price">R$ ${item.total.toFixed(2).replace('.', ',')}</p>
+                <p class="item-price">${item.consultar ? TEXTO_CONSULTAR : formatarPreco(item.total)}</p>
             </div>
             <button class="cart-item-remove" onclick="removeFromCart(${index})">
                 <i class="fas fa-trash"></i>
@@ -409,7 +428,7 @@ function renderCart() {
         cartBody.appendChild(div);
     });
 
-    cartTotal.innerText = `R$ ${totalGeral.toFixed(2).replace('.', ',')}`;
+    cartTotal.innerText = formatarTotalCarrinho(cart);
 }
 
 function removeFromCart(index) {
@@ -451,8 +470,7 @@ function openCheckout() {
     }
     closeCart();
     
-    let totalGeral = cart.reduce((sum, item) => sum + item.total, 0);
-    checkoutTotal.innerText = `R$ ${totalGeral.toFixed(2).replace('.', ',')}`;
+    checkoutTotal.innerText = formatarTotalCarrinho(cart);
     
     checkoutOverlay.classList.add('active');
 }
@@ -488,8 +506,6 @@ function enviarPedido() {
     if (observacoes) mensagem += `📝 *Obs:* ${observacoes}\n`;
     mensagem += `\n━━━━━━━━━━━━━━━━━━\n\n`;
 
-    let totalGeral = 0;
-
     cart.forEach((item, index) => {
         mensagem += `*${index + 1}. ${item.qty}x ${item.nome}*\n`;
         
@@ -500,12 +516,15 @@ function enviarPedido() {
             });
         }
         
-        mensagem += `   💰 Subtotal: R$ ${item.total.toFixed(2).replace('.', ',')}\n\n`;
-        totalGeral += item.total;
+        mensagem += item.consultar
+            ? `   💰 Preço: a consultar\n\n`
+            : `   💰 Subtotal: ${formatarPreco(item.total)}\n\n`;
     });
 
     mensagem += `━━━━━━━━━━━━━━━━━━\n`;
-    mensagem += `💵 *TOTAL: R$ ${totalGeral.toFixed(2).replace('.', ',')}*\n\n`;
+    mensagem += `💵 *TOTAL: ${formatarTotalCarrinho(cart)}*\n`;
+    if (cart.some(i => i.consultar)) mensagem += `ℹ️ Há itens com preço a consultar.\n`;
+    mensagem += `\n`;
     mensagem += `Obrigado pela preferência! 🍦`;
 
     const url = `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(mensagem)}`;
