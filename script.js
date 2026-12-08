@@ -92,6 +92,9 @@ const produtos = [
     { nome: "Açaí Pólpanorte Caixa 5Kg", preco: 0, consultar: true, categoria: "acai", tipoAddon: "atacado", desc: "Embalagem prática • Ideal para comércios médios", img: "AÇAÍS/caixa-5kg-polpanorte.jpg", tag: "ATACADO" },
     { nome: "Açaí Pólpanorte Caixa 10Kg", preco: 0, consultar: true, categoria: "acai", tipoAddon: "atacado", desc: "Uso profissional • Excelente custo-benefício", img: "AÇAÍS/caixa-10kg-polpanorte.jpg", tag: "ATACADO" },
     { nome: "Açaí Pólpanorte Caixa 12Kg", preco: 0, consultar: true, categoria: "acai", tipoAddon: "atacado", desc: "Tamanho gigante • O melhor preço por quilo", img: "AÇAÍS/caixa-12kg-polpanorte.jpg", tag: "ATACADO" },
+    { nome: "Creme de Avelã com Cacau VaBene 1,01Kg", preco: 0, consultar: true, categoria: "acai", tipoAddon: "atacado", desc: "Bisnaga 1,01kg • Confeitaria e sorveteria", img: "AÇAÍS/vabene-creme-avela-1kg.jpg", tag: "ATACADO" },
+    { nome: "Creme Leitinho VaBene 1,01Kg", preco: 0, consultar: true, categoria: "acai", tipoAddon: "atacado", desc: "Recheio artesanal • Bisnaga 1,01kg", img: "AÇAÍS/vabene-creme-leitinho-1kg.jpg", tag: "ATACADO" },
+    { nome: "Creme Morango VaBene 1,01Kg", preco: 0, consultar: true, categoria: "acai", tipoAddon: "atacado", desc: "Recheio artesanal • Bisnaga 1,01kg", img: "AÇAÍS/vabene-creme-morango-1kg.jpg", tag: "ATACADO" },
 
     { nome: "Gebom Hit Doce de Leite Argentino", preco: 14.90, categoria: "sorvete", tipoAddon: "sorvete", desc: "Descrição a definir", img: "indefinido/hit doce de leite argentino.jpeg" },
     { nome: "Gebom Hit Romance", preco: 14.90, categoria: "sorvete", tipoAddon: "sorvete", desc: "Descrição a definir", img: "indefinido/hit romançe.jpeg" },
